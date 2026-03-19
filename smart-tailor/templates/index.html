@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartTailor</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+        :root {
+            --primary: #c92a9b;
+            --primary-gradient: linear-gradient(90deg, #9b28c2 0%, #d82b94 100%);
+            --secondary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --background: #fbfbfe;
+            --card-bg: #ffffff;
+            --text-main: #111827;
+            --text-muted: #6b7280;
+            --border: #e5e7eb;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--background);
+            color: var(--text-main);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* General UI Classes */
+        .btn {
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            width: 100%;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-main);
+            text-align: left;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+        }
+
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            margin-bottom: 2rem;
+        }
+
+        .card-header {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .mt-4 {
+            margin-top: 1rem;
+        }
+
+        .mb-4 {
+            margin-bottom: 1rem;
+        }
+
+        .text-muted {
+            color: var(--text-muted);
+        }
+
+        .link {
+            color: var(--primary);
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        /* Auth Container */
+        .auth-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            min-height: 100vh;
+        }
+
+        .auth-box {
+            width: 100%;
+            max-width: 450px;
+            background: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .auth-tab {
+            flex: 1;
+            text-align: center;
+            padding: 1rem;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .auth-tab.active {
+            color: var(--primary);
+            border-bottom: 2px solid var(--primary);
+        }
+
+        /* Dashboard Layout */
+        .app-container {
+            display: none;
+            width: 100%;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: white;
+            border-right: 1px solid var(--border);
+            padding: 2rem 1rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .nav-item {
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .nav-item.active {
+            background: #fdf2f8;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 2rem 3rem;
+            overflow-y: auto;
+        }
+
+        .header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            background: white;
+            padding: 1rem 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+        }
+
+        /* Dashboard Stats View */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .stat-title {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+            color: #666;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #333;
+        }
+
+        .stat-card.g1 {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+
+            .stat-title,
+            .stat-value {
+                color: white;
+            }
+        }
+
+        .stat-card.g2 {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+
+            .stat-title,
+            .stat-value {
+                color: white;
+            }
+        }
+
+        /* Tables & Lists */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: var(--primary-gradient);
+            color: white;
+            text-align: left;
+            padding: 1rem;
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-muted);
+        }
+
+        .badge {
+            padding: 0.25rem 0.5rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: #fef08a;
+            color: #854d0e;
+        }
+
+        /* Customer Tailor List*/
+        .tailors-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .tailor-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .tailor-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            border-color: var(--primary);
+        }
+
+        .tailor-card h4 {
+            font-size: 1.125rem;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+        }
+
+        .tailor-card p {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+
+        .tag {
+            background: #eff6ff;
+            color: #3b82f6;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-right: 5px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Authentication Screens -->
+    <div id="auth-screen" class="auth-wrapper">
+        <div class="auth-box">
+            <h2 class="text-center"
+                style="margin-bottom: 1rem; font-weight: 800; font-size: 2rem; background: var(--primary-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                SmartTailor</h2>
+
+            <div class="auth-tabs">
+                <div class="auth-tab active" onclick="switchAuthTab('tailor')" id="tab-tailor">Tailor</div>
+                <div class="auth-tab" onclick="switchAuthTab('customer')" id="tab-customer">Customer</div>
+            </div>
+
+            <!-- Tailor Auth -->
+            <div id="auth-tailor-view">
+                <h3 class="card-header" id="tailor-auth-title">Tailor Login</h3>
+
+                <form id="form-tailor-auth" onsubmit="handleTailorAuth(event)">
+                    <div id="tailor-register-fields" class="hidden">
+                        <div class="form-group">
+                            <label>Shop Name</label>
+                            <input type="text" class="form-control" id="t-shop" placeholder="e.g. Radhe-tailors">
+                        </div>
+                        <div class="two-col">
+                            <div class="form-group"><label>City/Area</label><input type="text" class="form-control"
+                                    id="t-city"></div>
+                            <div class="form-group"><label>Price Range</label><input type="text" class="form-control"
+                                    id="t-price" placeholder="e.g. ₹200-₹1000"></div>
+                        </div>
+                        <div class="form-group">
+                            <label>Services</label>
+                            <input type="text" class="form-control" id="t-services" placeholder="e.g. Shirts, Pants">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="text" class="form-control" id="t-phone" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" class="form-control" id="t-pass" required>
+                    </div>
+                    <button type="submit" class="btn mt-4" id="t-btn-submit">Login</button>
+                    <p class="text-center mt-4 text-muted" id="t-toggle-txt">Don't have an account? <span class="link"
+                            onclick="toggleAuthMode('tailor')">Register as a Tailor</span></p>
+                </form>
+            </div>
+
+            <!-- Customer Auth -->
+            <div id="auth-customer-view" class="hidden">
+                <h3 class="card-header" id="customer-auth-title">Customer Login</h3>
+
+                <form id="form-customer-auth" onsubmit="handleCustomerAuth(event)">
+                    <div id="customer-register-fields" class="hidden">
+                        <div class="form-group">
+                            <label>Full Name</label>
+                            <input type="text" class="form-control" id="c-name">
+                        </div>
+                        <div class="form-group">
+                            <label>Address / Pin Location</label>
+                            <input type="text" class="form-control" id="c-addr">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="text" class="form-control" id="c-phone" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" class="form-control" id="c-pass" required>
+                    </div>
+                    <button type="submit" class="btn mt-4" id="c-btn-submit">Login</button>
+                    <p class="text-center mt-4 text-muted" id="c-toggle-txt">Don't have an account? <span class="link"
+                            onclick="toggleAuthMode('customer')">Register as a Customer</span></p>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div id="app-screen" class="app-container">
+        <div class="sidebar">
+            <div class="logo">SmartTailor</div>
+            <div class="nav-item active" id="nav-label">🧵 Dashboard</div>
+            <div style="flex:1"></div>
+            <p style="text-align:center; font-size:12px; color:var(--text-muted); margin-bottom:10px;"
+                id="sidebar-role">Logged in as Tailor</p>
+        </div>
+
+        <div class="main-content">
+            <div class="header-bar">
+                <div class="welcome-text"
+                    style="font-weight:700; font-size:1.25rem; display:flex; align-items:center; gap:10px;">
+                    <span id="header-avatar"
+                        style="background:var(--primary-gradient); color:white; width:35px; height:35px; display:inline-flex; align-items:center; justify-content:center; border-radius:8px;">T</span>
+                    Welcome, <span id="header-name" style="color:var(--primary)">User</span>
+                </div>
+                <button class="btn" style="width: auto; background: #ef4444;" onclick="logout()">Logout</button>
+            </div>
+
+            <!-- Tailor Dashboard View -->
+            <div id="view-tailor-dash" class="hidden">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-title">Total Orders</div>
+                        <div class="stat-value" id="badge-total">0</div>
+                    </div>
+                    <div class="stat-card g1">
+                        <div class="stat-title" style="color:white">Pending</div>
+                        <div class="stat-value" style="color:white" id="badge-pending">0</div>
+                    </div>
+                    <div class="stat-card g2">
+                        <div class="stat-title" style="color:white">Ready</div>
+                        <div class="stat-value" style="color:white" id="badge-ready">0</div>
+                    </div>
+                </div>
+
+                <div class="two-col">
+                    <div class="card">
+                        <div class="card-header" style="text-align:left;">Order Management</div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Order ID</th>
+                                    <th>Customer Name</th>
+                                    <th>Item</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="t-orders-tbody"></tbody>
+                        </table>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header" style="text-align:left;">Customer Directory</div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Phone</th>
+                                    <th>Address</th>
+                                </tr>
+                            </thead>
+                            <tbody id="t-cust-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Customer View -->
+            <div id="view-customer-dash" class="hidden">
+                <h1 style="color:var(--text-main); font-size:2rem; margin-bottom: 0.5rem;">Find Trusted Local Tailors
+                </h1>
+                <p class="text-muted mb-4">Discover top-rated tailors near you. View reviews, send stitching requests,
+                    and track your orders online.</p>
+
+                <h3 style="margin-bottom:1rem; color:var(--text-main);">Tailors In Your Area</h3>
+                <div class="tailors-grid" id="c-tailors-grid">
+                    <p>Loading tailors...</p>
+                </div>
+
+                <div class="two-col">
+                    <div class="card" id="c-request-form-card" style="opacity: 0.5; pointer-events:none;">
+                        <div class="card-header" style="text-align:left;">Send Stitching Request <br><span
+                                style="font-size:12px; font-weight:normal; color:#666;">(Select a tailor first)</span>
+                        </div>
+                        <form id="customer-order-form" onsubmit="submitCustomerOrder(event)">
+                            <input type="hidden" id="co-tailor-id">
+                            <h4 id="co-tailor-name" style="color:var(--primary); margin-bottom:15px;"></h4>
+
+                            <div class="two-col">
+                                <div class="form-group"><label>Cloth Type</label><input type="text" class="form-control"
+                                        id="co-cloth" required></div>
+                                <div class="form-group"><label>Delivery Date</label><input type="date"
+                                        class="form-control" id="co-date" required></div>
+                            </div>
+                            <div class="form-group"><label>Measurements / Notes</label><input type="text"
+                                    class="form-control" id="co-meas"></div>
+                            <button type="submit" class="btn">Submit Request</button>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header" style="text-align:left;">My Orders</div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Tailor</th>
+                                    <th>Item</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="c-orders-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // State
+        let authMode = { tailor: 'login', customer: 'login' };
+        let currentUser = null;
+
+        // Init
+        document.addEventListener("DOMContentLoaded", () => {
+            const userStr = localStorage.getItem('user');
+            if (userStr) {
+                currentUser = JSON.parse(userStr);
+                loadDashboard();
+            } else {
+                document.getElementById('auth-screen').classList.remove('hidden');
+            }
+        });
+
+        // --- AUTH UI TOGGLES ---
+        function switchAuthTab(type) {
+            document.getElementById('tab-tailor').classList.remove('active');
+            document.getElementById('tab-customer').classList.remove('active');
+            document.getElementById(`tab-${type}`).classList.add('active');
+
+            document.getElementById('auth-tailor-view').classList.add('hidden');
+            document.getElementById('auth-customer-view').classList.add('hidden');
+            document.getElementById(`auth-${type}-view`).classList.remove('hidden');
+        }
+
+        function toggleAuthMode(type) {
+            const isLogin = authMode[type] === 'login';
+            authMode[type] = isLogin ? 'register' : 'login';
+
+            const prefix = type === 'tailor' ? 't' : 'c';
+            document.getElementById(`${type}-auth-title`).innerText = isLogin ? `Register as a ${type.charAt(0).toUpperCase() + type.slice(1)}` : `${type.charAt(0).toUpperCase() + type.slice(1)} Login`;
+            document.getElementById(`${type}-register-fields`).classList.toggle('hidden');
+            document.getElementById(`${prefix}-btn-submit`).innerText = isLogin ? 'Register' : 'Login';
+            document.getElementById(`${prefix}-toggle-txt`).innerHTML = isLogin
+                ? `Already have an account? <span class="link" onclick="toggleAuthMode('${type}')">Login</span>`
+                : `Don't have an account? <span class="link" onclick="toggleAuthMode('${type}')">Register as a ${type.charAt(0).toUpperCase() + type.slice(1)}</span>`;
+        }
+
+        // --- AUTH API HANDLers ---
+        async function handleTailorAuth(e) {
+            e.preventDefault();
+            const mode = authMode['tailor'];
+            const payload = {
+                phone: document.getElementById('t-phone').value,
+                password: document.getElementById('t-pass').value
+            };
+
+            if (mode === 'register') {
+                payload.shop_name = document.getElementById('t-shop').value;
+                payload.city = document.getElementById('t-city').value;
+                payload.price_range = document.getElementById('t-price').value;
+                payload.services = document.getElementById('t-services').value;
+            }
+
+            const endpoint = mode === 'register' ? '/api/auth/register-tailor' : '/api/auth/login-tailor';
+
+            try {
+                const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+                const data = await res.json();
+
+                if (res.ok) {
+                    if (mode === 'register') {
+                        alert('Tailor Registration Successful! Please Login.');
+                        toggleAuthMode('tailor');
+                    } else {
+                        localStorage.setItem('user', JSON.stringify(data.user));
+                        currentUser = data.user;
+                        loadDashboard();
+                    }
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            } catch (err) { alert('Network Error'); }
+        }
+
+        async function handleCustomerAuth(e) {
+            e.preventDefault();
+            const mode = authMode['customer'];
+            const payload = {
+                phone: document.getElementById('c-phone').value,
+                password: document.getElementById('c-pass').value
+            };
+
+            if (mode === 'register') {
+                payload.name = document.getElementById('c-name').value;
+                payload.address = document.getElementById('c-addr').value;
+            }
+
+            const endpoint = mode === 'register' ? '/api/auth/register-customer' : '/api/auth/login-customer';
+
+            try {
+                const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+                const data = await res.json();
+
+                if (res.ok) {
+                    if (mode === 'register') {
+                        alert('Customer Registration Successful! Please Login.');
+                        toggleAuthMode('customer');
+                    } else {
+                        localStorage.setItem('user', JSON.stringify(data.user));
+                        currentUser = data.user;
+                        loadDashboard();
+                    }
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            } catch (err) { alert('Network Error'); }
+        }
+
+        function logout() {
+            localStorage.removeItem('user');
+            location.reload();
+        }
+
+        // --- DASHBOARD ROUTING & DATA ---
+        function loadDashboard() {
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('app-screen').style.display = 'flex';
+
+            const name = currentUser.role === 'tailor' ? currentUser.shop_name : currentUser.name;
+            document.getElementById('header-name').innerText = name;
+            document.getElementById('header-avatar').innerText = name.charAt(0).toUpperCase();
+
+            if (currentUser.role === 'tailor') {
+                document.getElementById('sidebar-role').innerText = 'Logged in as Tailor';
+                document.getElementById('view-tailor-dash').classList.remove('hidden');
+                loadTailorData();
+            } else {
+                document.getElementById('sidebar-role').innerText = 'Logged in as Customer';
+                document.getElementById('nav-label').innerText = '👥 Tailors Storefront';
+                document.getElementById('view-customer-dash').classList.remove('hidden');
+                loadCustomerData();
+            }
+        }
+
+        // TAILOR DASHBOARD
+        async function loadTailorData() {
+            // Load Orders
+            const oRes = await fetch(`/api/orders?tailor_id=${currentUser.id}`);
+            const oData = await oRes.json();
+
+            const oBody = document.getElementById('t-orders-tbody');
+            oBody.innerHTML = '';
+            let pend = 0, ready = 0;
+            oData.forEach(o => {
+                if (o.status.toLowerCase().includes('pending')) pend++;
+                if (o.status.toLowerCase().includes('ready')) ready++;
+                oBody.innerHTML += `<tr><td>#${o.order_id}</td><td>${o.customer_name}</td><td>${o.dress_type}</td><td><span class="badge">${o.status}</span></td></tr>`;
+            });
+            if (oData.length === 0) oBody.innerHTML = '<tr><td colspan="4" align="center">No orders yet</td></tr>';
+
+            document.getElementById('badge-total').innerText = oData.length;
+            document.getElementById('badge-pending').innerText = pend;
+            document.getElementById('badge-ready').innerText = ready;
+
+            // Load Customers 
+            const cRes = await fetch(`/api/customers`);
+            const cData = await cRes.json();
+            const cBody = document.getElementById('t-cust-tbody');
+            cBody.innerHTML = '';
+            cData.forEach(c => {
+                cBody.innerHTML += `<tr><td>${c.name}</td><td>${c.phone}</td><td>${c.address}</td></tr>`;
+            });
+            if (cData.length === 0) cBody.innerHTML = '<tr><td colspan="3" align="center">No customers yet</td></tr>';
+        }
+
+        // CUSTOMER DASHBOARD
+        async function loadCustomerData() {
+            // Load Tailors Grid
+            const tRes = await fetch('/api/tailors');
+            const tailors = await tRes.json();
+            const grid = document.getElementById('c-tailors-grid');
+            grid.innerHTML = '';
+
+            tailors.forEach(t => {
+                let tags = '';
+                if (t.services) t.services.split(',').forEach(s => tags += `<span class="tag">${s.trim()}</span>`);
+                else tags = `<span class="tag">All</span>`;
+
+                grid.innerHTML += `
+                    <div class="tailor-card" onclick="selectTailor(${t.id}, '${t.shop_name.replace(/'/g, "\\'")}')">
+                        <h4>${t.shop_name}</h4>
+                        <p>📍 ${t.city || 'Local'}<br/>💰 ${t.price_range || 'Variable'}</p>
+                        ${tags}
+                    </div>
+                `;
+            });
+
+            if (tailors.length === 0) grid.innerHTML = '<p>No tailors found near you.</p>';
+
+            // Load Orders
+            const oRes = await fetch(`/api/orders?customer_id=${currentUser.id}`);
+            const oData = await oRes.json();
+            const oBody = document.getElementById('c-orders-tbody');
+            oBody.innerHTML = '';
+            oData.forEach(o => {
+                oBody.innerHTML += `<tr><td>#${o.order_id}</td><td>${o.shop_name}</td><td>${o.dress_type}</td><td><span class="badge">${o.status}</span></td></tr>`;
+            });
+            if (oData.length === 0) oBody.innerHTML = '<tr><td colspan="4" align="center">No orders history</td></tr>';
+        }
+
+        function selectTailor(id, name) {
+            const formCard = document.getElementById('c-request-form-card');
+            formCard.style.opacity = '1';
+            formCard.style.pointerEvents = 'auto';
+            document.getElementById('co-tailor-id').value = id;
+            document.getElementById('co-tailor-name').innerText = `Requesting for: ${name}`;
+            window.scrollTo({ top: formCard.offsetTop, behavior: 'smooth' });
+        }
+
+        async function submitCustomerOrder(e) {
+            e.preventDefault();
+            const tailorId = document.getElementById('co-tailor-id').value;
+            if (!tailorId) return alert('Select a tailor first!');
+
+            const payload = {
+                tailor_id: tailorId,
+                customer_id: currentUser.id,
+                dress_type: document.getElementById('co-cloth').value,
+                delivery_date: document.getElementById('co-date').value,
+                measurement: document.getElementById('co-meas').value
+            };
+
+            const btn = e.target.querySelector('button');
+            const oldTxt = btn.innerText;
+            btn.innerText = "Submitting...";
+
+            await fetch('/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+
+            alert('Stitching Request Sent!');
+            e.target.reset();
+            btn.innerText = oldTxt;
+            loadCustomerData();
+        }
+
+    </script>
+</body>
+
+</html>
